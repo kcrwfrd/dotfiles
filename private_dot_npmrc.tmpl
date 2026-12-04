@@ -1,0 +1,2 @@
+{{- /* s1 only (see .chezmoiignore). Content + KeePassXC lookup live in ~/dotfiles-s1/npmrc.tmpl */ -}}
+{{ includeTemplate "s1-include" (list . "npmrc.tmpl") | trim }}

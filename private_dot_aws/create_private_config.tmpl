@@ -1,0 +1,2 @@
+{{- /* s1 only, seeded once (the AWS CLI may rewrite it). Content lives in ~/dotfiles-s1/aws/config */ -}}
+{{ includeTemplate "s1-include" (list . "aws/config" "raw") | trim }}

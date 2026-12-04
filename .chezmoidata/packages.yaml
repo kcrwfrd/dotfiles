@@ -1,0 +1,52 @@
+# Homebrew packages, rendered into a Brewfile by
+# .chezmoiscripts/run_onchange_before_10-brew-bundle.sh.tmpl.
+# `common` installs everywhere; `s1` / `personal` install per machine profile.
+# brew bundle only installs — removing an entry here never uninstalls anything.
+packages:
+  common:
+    taps: []
+    brews:
+      - chezmoi
+      - duti
+      - fnm
+      - fzf
+      - gh
+      - git-delta
+      - jq
+      - pure
+      - worktrunk
+      - asimov
+    casks:
+      - cmux
+      - discord
+      - docker-desktop
+      - ghostty
+      - google-chrome
+      - hammerspoon
+      - hyperkey
+      - keepassxc
+      - keepingyouawake
+      - ngrok
+      - obsidian
+      - slack
+      - zed
+
+  s1:
+    taps:
+      - derailed/k9s
+      - mobile-dev-inc/tap
+    brews:
+      - helm
+      - kubernetes-cli
+      - derailed/k9s/k9s
+      - openjdk@17
+      - mobile-dev-inc/tap/maestro
+    casks:
+      - android-studio
+      - aws-vpn-client
+      - zoom
+
+  personal:
+    taps: []
+    brews: []
+    casks: []

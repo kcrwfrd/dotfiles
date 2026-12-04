@@ -1,0 +1,17 @@
+# worktrunk user config: seeded once by chezmoi, then owned by this machine.
+# (~/dotfiles/dot_config/worktrunk/create_config.toml.tmpl only applies when the file is missing.)
+
+# Personal shorthands. `wt <name>` resolves built-in → alias → custom subcommand.
+[aliases]
+# `wt rm` → `wt remove`. Forwarding {{ "{{ args }}" }} passes through positional branch names and
+# bare flags (-D, --no-delete-branch, --foreground) and inherits `wt remove` tab completion.
+rm = "wt remove {{ "{{ args }}" }}"
+# `wt co` → `wt switch`. Same forwarding; `wt co <Tab>` completes branches, `--create` passes through.
+co = "wt switch {{ "{{ args }}" }}"
+
+[commit.generation]
+command = "MAX_THINKING_TOKENS=0 claude -p --no-session-persistence --model=haiku --tools='' --safe-mode --setting-sources='user' --system-prompt=''"
+{{- if eq .profile "s1" }}
+
+{{ includeTemplate "s1-include" (list . "worktrunk/projects.toml" "raw") | trim }}
+{{- end }}

@@ -1,0 +1,16 @@
+{{- /*
+  Include a file from the private s1 repo (~/dotfiles-s1).
+    {{ includeTemplate "s1-include" (list . "path/in/s1/repo") }}          rendered as a chezmoi template
+    {{ includeTemplate "s1-include" (list . "path/in/s1/repo" "raw") }}    included verbatim (for files
+                                                                           with their own {{ }} syntax)
+*/ -}}
+{{- $root := index . 0 -}}
+{{- $path := joinPath $root.s1Dir (index . 1) -}}
+{{- if not (stat $path) -}}
+{{-   fail (printf "missing %s: clone kcrwfrd/dotfiles-s1 to %s before applying (see bootstrap.sh)" $path $root.s1Dir) -}}
+{{- end -}}
+{{- if and (gt (len .) 2) (eq (index . 2) "raw") -}}
+{{-   include $path -}}
+{{- else -}}
+{{-   includeTemplate $path $root -}}
+{{- end -}}

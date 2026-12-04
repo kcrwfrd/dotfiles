@@ -1,0 +1,78 @@
+// Zed settings: managed by chezmoi (~/dotfiles/dot_config/zed/private_settings.json.tmpl).
+// This file is a template, so `chezmoi re-add` skips it. After changing settings
+// in Zed, pull them back with `chezmoi merge ~/.config/zed/settings.json`.
+//
+// Docs: https://zed.dev/docs/configuring-zed
+{
+  "tab_bar": {
+    "show": true
+  },
+  "terminal": {
+    "copy_on_select": true
+  },
+  "languages": {
+    "Swift": {
+      "language_servers": ["sourcekit-lsp"],
+      "formatter": "language_server",
+      "format_on_save": "off"
+    }
+  },
+{{- if eq .profile "s1" }}
+{{ includeTemplate "s1-include" (list . "zed/settings.s1.jsonc") | trim | indent 2 }}
+{{- end }}
+  "cli_default_open_behavior": "new_window",
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "tool_permissions": {
+      "tools": {
+        "terminal": {
+          "always_allow": [
+            {
+              "pattern": "^npx\\s+jest(\\s|$)"
+            },
+            {
+              "pattern": "^git\\b"
+            }
+          ]
+        }
+      }
+    },
+    "sandbox_permissions": {
+      "network_hosts": [
+        "zed.dev"
+      ]
+    },
+    "default_profile": "write",
+{{- if eq .profile "s1" }}
+{{ includeTemplate "s1-include" (list . "zed/agent.s1.jsonc") | trim | indent 4 }}
+{{- end }}
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "base_keymap": "VSCode",
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "One Dark",
+  },
+  "wrap_guides": [80, 120],
+}

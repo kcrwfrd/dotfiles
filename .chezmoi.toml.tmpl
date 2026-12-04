@@ -1,0 +1,27 @@
+{{- /*
+  chezmoi config template. Rendered once by `chezmoi init`; answers are stored in
+  ~/.config/chezmoi/chezmoi.toml. Re-prompt with `chezmoi init --prompt`.
+*/ -}}
+{{- $profile := promptChoiceOnce . "profile" "Machine profile" (list "s1" "personal") -}}
+{{- $defaultEmail := "" -}}
+{{- if eq $profile "s1" -}}
+{{-   $defaultEmail = "kevin.crawford@system1.com" -}}
+{{- end -}}
+{{- $email := promptStringOnce . "email" "Git email for this machine" $defaultEmail -}}
+
+sourceDir = {{ joinPath .chezmoi.homeDir "dotfiles" | quote }}
+
+[data]
+    profile = {{ $profile | quote }}
+    email = {{ $email | quote }}
+{{- if eq $profile "s1" }}
+    s1Dir = {{ joinPath .chezmoi.homeDir "dotfiles-s1" | quote }}
+{{- $kdbx := promptStringOnce . "keepassxcDatabase" "KeePassXC database path" (joinPath .chezmoi.homeDir "Library/Mobile Documents/com~apple~CloudDocs/passwords.kdbx") }}
+    keepassxcDatabase = {{ $kdbx | quote }}
+
+[keepassxc]
+    database = {{ $kdbx | quote }}
+{{- end }}
+
+[diff]
+    pager = "delta"

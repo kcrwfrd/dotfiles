@@ -1,20 +1,94 @@
-# Dotfiles
-These are my [dotfiles](http://dotfiles.github.io/), loosely inspired by [https://github.com/cowboy/dotfiles](https://github.com/cowboy/dotfiles) and [https://github.com/mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles).
+# dotfiles
 
-Everything has been pared down to a minimum, and most of the automated bootstrapping has been scrapped. I wanted to let my dotfiles grow organically, so that I may better understand them, rather than just drop in somebody else's settings.
+Bootstraps a Mac into my dev environment with [chezmoi](https://chezmoi.io) and Homebrew.
+It's a **starting point**, not a straitjacket: machines are expected to drift, and the
+setup avoids clobbering local changes (see [File ownership](#file-ownership)).
 
-## Usage
-* Clone the repo into `~/.dotfiles`
-* Link everything in `link/` to home: `ln -s ~/.dotfiles/link/.bashrc ~/.bashrc`
-* Copy everything in `copy/` to home: `cp ~/.dotfiles/.gitconfig ~/.gitconfig`. This allows for system-specific settings without disturbing the repo.
-* `init/` has some scripts that can be run once for system initialization
-* Anything in `source/` will automatically get sourced by a handy function in .bashrc
+The pre-2026 bash/yabai/skhd setup lives on the [`legacy`](https://github.com/kcrwfrd/dotfiles/tree/legacy) branch.
 
-## Karabiner Elements
-Note: when symlinking `./karabiner/karabiner.json` to `~/.config/karabiner/karabiner.json`, if you update any settings using the Karabiner Elements GUI it will destroy the symlink.
+## Quick start
 
-## SKHD
-Symlink all of ./skhd to ~/.config/skhd
+```sh
+curl -fsSL https://raw.githubusercontent.com/kcrwfrd/dotfiles/main/bootstrap.sh | bash
+```
 
-#### License and Attribution
-Bits and pieces are courtesy of [Ben Alman](https://github.com/cowboy) and [Mathias Bynens](https://github.com/mathiasbynens), and licensed under the [MIT License](http://opensource.org/licenses/MIT) and/or the [GPL](http://www.gnu.org/licenses/gpl.html) where appropriate.
+[`bootstrap.sh`](bootstrap.sh) installs the Xcode CLT, Homebrew and a few prerequisites, then:
+
+1. `chezmoi init` clones this repo to `~/dotfiles` and asks for:
+   - **profile**: `s1` (System1/MapQuest work Mac) or `personal`
+   - **git email** for this machine
+   - (s1) the **KeePassXC database** path (defaults to `passwords.kdbx` in iCloud Drive)
+2. On `s1`: `gh auth login`, clones the private
+   [`kcrwfrd/dotfiles-s1`](https://github.com/kcrwfrd/dotfiles-s1) to `~/dotfiles-s1`, and
+   waits for the KeePassXC database to sync from iCloud.
+3. `chezmoi apply` writes the dotfiles and runs the setup scripts: Homebrew packages,
+   macOS defaults, Hyperkey, Claude Code (native installer), Node LTS via fnm, asimov,
+   duti, gh extensions/skills, and then prints a checklist of the manual steps
+   (Accessibility permissions, SSH key, logins, …).
+
+## What's managed
+
+| Target | Source | Ownership |
+|---|---|---|
+| `~/.zshrc` (oh-my-zsh + pure + fnm + fzf + worktrunk) | `dot_zshrc.tmpl` | synced |
+| `~/.zprofile` | `dot_zprofile` | synced |
+| `~/.gitconfig` (delta, aliases) | `dot_gitconfig.tmpl` | synced |
+| `~/.config/git/ignore` | `dot_config/git/private_ignore` | synced |
+| `~/.ssh/config` (no keys) | `private_dot_ssh/config` | synced |
+| `~/.hammerspoon/init.lua` (hyper+N moves window to Space N) | `dot_hammerspoon/` | synced |
+| `~/.config/ghostty/config` | `dot_config/ghostty/config` | synced |
+| `~/.config/zed/settings.json`, `keymap.json` | `dot_config/zed/` | synced |
+| `~/.config/gh/config.yml` | `dot_config/gh/create_private_config.yml` | seed-once |
+| `~/.config/worktrunk/config.toml` | `dot_config/worktrunk/create_config.toml.tmpl` | seed-once |
+| `~/.claude/settings.json` | `dot_claude/modify_settings.json.tmpl` | merge (on-disk wins) |
+| `~/.oh-my-zsh` | `.chezmoiexternal.toml` (git clone, pulled weekly) | external |
+| s1: `~/.npmrc`, `~/.aws/config`, bedrock toggle | stubs that include from `~/dotfiles-s1` | see below |
+
+Packages: [`.chezmoidata/packages.yaml`](.chezmoidata/packages.yaml) (`common` + per-profile).
+macOS defaults: [`.chezmoiscripts/run_onchange_after_20-macos-defaults.sh`](.chezmoiscripts/run_onchange_after_20-macos-defaults.sh).
+
+Machine-local escape hatches (never managed): `~/.zshrc.local`, `~/.gitconfig.local`.
+
+## File ownership
+
+- **synced**: the repo is the source of truth. `chezmoi apply` warns before overwriting a file
+  you changed locally. Pull local edits back into the repo:
+  - plain files (Ghostty, Hammerspoon, git ignore, Zed keymap): `chezmoi re-add`
+  - templates (`.zshrc`, `.gitconfig`, Zed `settings.json`): `chezmoi merge <target>`, or
+    edit the source directly with `chezmoi edit <target>`
+- **seed-once** (`create_` prefix): written only if the file doesn't exist yet. After that the
+  machine owns it. Copy changes back into the repo by hand if you want new machines to get them.
+- **merge** (Claude Code settings): Claude rewrites `~/.claude/settings.json` itself, so a
+  modify script fills in managed keys that are **missing** and never overrides values on disk.
+  `permissions.allow` is unioned. To opt out of a managed key on one machine, set it to a
+  different value (e.g. a plugin to `false`) rather than deleting it, because deleted keys
+  get filled back in.
+
+## Day-to-day
+
+```sh
+chezmoi diff              # what would change
+chezmoi apply             # apply it
+chezmoi update            # git pull + apply
+chezmoi cd                # shell in ~/dotfiles
+git -C ~/dotfiles-s1 pull # (s1) then `chezmoi apply`
+```
+
+- **New package**: add it to `packages.yaml` and apply. `brew bundle` never uninstalls, so
+  removing an entry only stops new machines from getting it.
+- **New dotfile**: `chezmoi add ~/.config/foo/config` (use `--template` if it differs per profile).
+
+## Profiles and the private s1 repo
+
+Profile-specific bits are gated with `{{ if eq .profile "s1" }}` in templates and in
+[`.chezmoiignore`](.chezmoiignore). Anything MapQuest-specific lives in the private
+`~/dotfiles-s1` repo, which is **not** a chezmoi source. Templates here pull files from
+it with `includeTemplate "s1-include"` ([`.chezmoitemplates/s1-include`](.chezmoitemplates/s1-include)),
+and fail with a clear error if it hasn't been cloned.
+
+## Secrets
+
+Never committed. On `s1` they come from KeePassXC at apply time. For example,
+`~/dotfiles-s1/npmrc.tmpl` uses `{{ (keepassxc "npm-github-token").Password }}`, so
+`chezmoi apply` asks for the database password once per run. The `.kdbx` lives in iCloud
+Drive, so it syncs to new machines on its own.

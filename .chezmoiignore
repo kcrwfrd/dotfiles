@@ -1,0 +1,12 @@
+README.md
+bootstrap.sh
+
+{{ if ne .profile "s1" }}
+# s1-only targets (System1/MapQuest work machines)
+.npmrc
+.aws
+.aws/**
+.config/claude-bedrock
+.config/claude-bedrock/**
+.config/zsh/bedrock.zsh
+{{ end }}

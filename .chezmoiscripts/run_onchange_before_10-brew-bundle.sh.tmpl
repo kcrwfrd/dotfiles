@@ -1,0 +1,28 @@
+#!/bin/bash
+# Installs Homebrew packages from .chezmoidata/packages.yaml (common + {{ .profile }}).
+# Re-runs whenever the rendered package list changes. Never uninstalls anything.
+set -euo pipefail
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+{{ $p := index .packages .profile -}}
+{{ $taps := concat .packages.common.taps $p.taps -}}
+{{ $brews := concat .packages.common.brews $p.brews -}}
+{{ $casks := concat .packages.common.casks $p.casks -}}
+
+# Homebrew refuses to load third-party tap formulae until they're trusted.
+{{ range $taps -}}
+brew tap {{ . | quote }}
+brew trust --tap {{ . | quote }}
+{{ end -}}
+
+brew bundle --file=- <<'BREWFILE'
+{{ range $taps -}}
+tap {{ . | quote }}
+{{ end -}}
+{{ range $brews -}}
+brew {{ . | quote }}
+{{ end -}}
+{{ range $casks -}}
+cask {{ . | quote }}
+{{ end -}}
+BREWFILE

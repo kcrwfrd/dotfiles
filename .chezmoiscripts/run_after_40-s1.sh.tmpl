@@ -1,0 +1,5 @@
+{{- if eq .profile "s1" -}}
+#!/bin/bash
+# s1 post-apply steps, from ~/dotfiles-s1/scripts/after-apply.sh
+{{ includeTemplate "s1-include" (list . "scripts/after-apply.sh") }}
+{{- end }}

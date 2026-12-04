@@ -1,0 +1,9 @@
+# Ghostty config: managed by chezmoi (~/dotfiles/dot_config/ghostty/config).
+# After editing here or in Ghostty, sync back with `chezmoi re-add`.
+# All options: `ghostty +show-config --default --docs` / https://ghostty.org/docs/config
+
+copy-on-select = clipboard
+keybind = shift+enter=text:\x1b\r
+keybind = super+shift++=equalize_splits
+
+shell-integration-features = no-title

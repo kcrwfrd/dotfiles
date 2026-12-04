@@ -1,0 +1,30 @@
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+[color]
+	ui = true
+[user]
+	name = Kevin Crawford
+	email = {{ .email }}
+[push]
+	default = simple
+	autoSetupRemote = true
+[alias]
+	update = !git fetch -v && echo && git status
+	co = checkout
+	u = !git update
+	l = log --all --oneline --decorate --graph
+	pl = pull
+	pu = push
+	s = status
+	d = diff
+[merge]
+	conflictstyle = zdiff3
+[pull]
+	rebase = true
+[include]
+	# Machine-local overrides that shouldn't live in the repo
+	path = ~/.gitconfig.local

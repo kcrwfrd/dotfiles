@@ -1,0 +1,41 @@
+#!/bin/bash
+# Merges the repo's managed Claude Code settings into ~/.claude/settings.json.
+#
+# ON-DISK VALUES WIN: the repo only fills in keys that are missing (recursively), so
+# changes made on this machine (/config, plugin installs, `bedrock --settings`, hand
+# edits, even `false` values) survive `chezmoi apply`. permissions.allow is the
+# order-preserving union of both lists. Key order on disk is kept.
+#
+# Managed keys: .chezmoitemplates/claude-settings.json
+# s1 additions: ~/dotfiles-s1/claude/settings.s1.json
+set -euo pipefail
+PATH="/opt/homebrew/bin:$PATH"
+
+current="$(cat)"
+[[ -n "${current//[[:space:]]/}" ]] || current='{}'
+
+managed="$(cat <<'MANAGED'
+{{- $managed := includeTemplate "claude-settings.json" . | fromJson -}}
+{{- if eq .profile "s1" -}}
+{{-   $managed = mergeOverwrite $managed (includeTemplate "s1-include" (list . "claude/settings.s1.json") | fromJson) -}}
+{{- end }}
+{{ $managed | toJson }}
+MANAGED
+)"
+
+jq -n --argjson cur "$current" --argjson man "$managed" '
+  def fill($a; $b):
+    reduce ($b | keys_unsorted[]) as $k ($a;
+      if has($k) then
+        if (.[$k] | type) == "object" and ($b[$k] | type) == "object"
+        then .[$k] = fill(.[$k]; $b[$k])
+        else .
+        end
+      else .[$k] = $b[$k]
+      end);
+  def union($a; $b):
+    reduce ($a + $b)[] as $x ([]; if any(.[]; . == $x) then . else . + [$x] end);
+
+  fill($cur; $man)
+  | .permissions.allow = union($cur.permissions.allow // []; $man.permissions.allow // [])
+'
