@@ -89,6 +89,6 @@ and fail with a clear error if it hasn't been cloned.
 ## Secrets
 
 Never committed. On `s1` they come from KeePassXC at apply time. For example,
-`~/dotfiles-s1/npmrc.tmpl` uses `{{ (keepassxc "npm-github-token").Password }}`, so
+`~/dotfiles-s1/npmrc.tmpl` uses `{{ (keepassxc "mapquest-npm-github-token").Password }}`, so
 `chezmoi apply` asks for the database password once per run. The `.kdbx` lives in iCloud
 Drive, so it syncs to new machines on its own.
