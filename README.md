@@ -41,6 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/kcrwfrd/dotfiles/main/bootstrap.sh 
 | `~/.config/gh/config.yml` | `dot_config/gh/create_private_config.yml` | seed-once |
 | `~/.config/worktrunk/config.toml` | `dot_config/worktrunk/create_config.toml.tmpl` | seed-once |
 | `~/.claude/settings.json` | `dot_claude/modify_settings.json.tmpl` | merge (on-disk wins) |
+| `~/iCloud` → iCloud Drive (`~/Library/Mobile Documents/com~apple~CloudDocs`) | `symlink_iCloud.tmpl` | synced |
 | `~/.oh-my-zsh` | `.chezmoiexternal.toml` (git clone, pulled weekly) | external |
 | s1: `~/.npmrc`, `~/.aws/config`, bedrock toggle | stubs that include from `~/dotfiles-s1` | see below |
 
@@ -91,4 +92,4 @@ and fail with a clear error if it hasn't been cloned.
 Never committed. On `s1` they come from KeePassXC at apply time. For example,
 `~/dotfiles-s1/npmrc.tmpl` uses `{{ (keepassxc "mapquest-npm-github-token").Password }}`, so
 `chezmoi apply` asks for the database password once per run. The `.kdbx` lives in iCloud
-Drive, so it syncs to new machines on its own.
+Drive (`~/iCloud/passwords.kdbx`), so it syncs to new machines on its own.
