@@ -1,7 +1,8 @@
 #!/bin/bash
 # Installs Homebrew packages from .chezmoidata/packages.yaml (common + {{ .profile }}).
 # Re-runs whenever the rendered package list changes. Never uninstalls anything.
-# Failures are reported but don't abort `chezmoi apply`.
+# Runs after dotfiles are written. If anything fails, it exits non-zero so chezmoi
+# retries it on the next `chezmoi apply` (use `chezmoi apply -k` to keep going past it).
 set -uo pipefail
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
@@ -37,6 +38,7 @@ done
   for cask in "${casks[@]}"; do
     [[ " ${skip[*]-} " == *" $cask "* ]] || echo "cask \"$cask\""
   done
-} | brew bundle --verbose --file=- || echo "warning: some packages failed to install (see above); re-run with \`chezmoi apply\`" >&2
-
-exit 0
+} | brew bundle --verbose --file=- || {
+  echo "error: some packages failed to install (see above); re-run \`chezmoi apply\` to retry" >&2
+  exit 1
+}
