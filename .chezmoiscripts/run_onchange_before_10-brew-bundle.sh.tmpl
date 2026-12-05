@@ -1,28 +1,42 @@
 #!/bin/bash
 # Installs Homebrew packages from .chezmoidata/packages.yaml (common + {{ .profile }}).
 # Re-runs whenever the rendered package list changes. Never uninstalls anything.
-set -euo pipefail
+# Failures are reported but don't abort `chezmoi apply`.
+set -uo pipefail
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 {{ $p := index .packages .profile -}}
-{{ $taps := concat .packages.common.taps $p.taps -}}
-{{ $brews := concat .packages.common.brews $p.brews -}}
-{{ $casks := concat .packages.common.casks $p.casks -}}
+taps=({{ range concat .packages.common.taps $p.taps }}{{ . | quote }} {{ end }})
+brews=({{ range concat .packages.common.brews $p.brews }}{{ . | quote }} {{ end }})
+casks=({{ range concat .packages.common.casks $p.casks }}{{ . | quote }} {{ end }})
 
 # Homebrew refuses to load third-party tap formulae until they're trusted.
-{{ range $taps -}}
-brew tap {{ . | quote }}
-brew trust --tap {{ . | quote }}
-{{ end -}}
+for tap in "${taps[@]}"; do
+  brew tap "$tap" && brew trust --tap "$tap"
+done
 
-brew bundle --file=- <<'BREWFILE'
-{{ range $taps -}}
-tap {{ . | quote }}
-{{ end -}}
-{{ range $brews -}}
-brew {{ . | quote }}
-{{ end -}}
-{{ range $casks -}}
-cask {{ . | quote }}
-{{ end -}}
-BREWFILE
+# Apps already in /Applications that Homebrew didn't install (by hand, MDM, …) make
+# `brew bundle` fail. Try to adopt them; if that fails, leave the existing app alone.
+skip=()
+for cask in "${casks[@]}"; do
+  brew list --cask "$cask" >/dev/null 2>&1 && continue
+  while IFS= read -r app; do
+    [[ -n "$app" && -e "/Applications/$app" ]] || continue
+    echo "==> $cask: found existing /Applications/$app, trying to adopt it"
+    if ! brew install --cask --adopt "$cask"; then
+      echo "warning: couldn't adopt $cask; leaving the existing app unmanaged" >&2
+      skip+=("$cask")
+    fi
+    break
+  done < <(brew info --cask --json=v2 "$cask" | jq -r '.casks[0].artifacts[] | .app? // empty | .[] | strings')
+done
+
+{
+  for tap in "${taps[@]}"; do echo "tap \"$tap\""; done
+  for brew in "${brews[@]}"; do echo "brew \"$brew\""; done
+  for cask in "${casks[@]}"; do
+    [[ " ${skip[*]-} " == *" $cask "* ]] || echo "cask \"$cask\""
+  done
+} | brew bundle --file=- || echo "warning: some packages failed to install (see above); re-run with \`chezmoi apply\`" >&2
+
+exit 0
