@@ -37,6 +37,6 @@ done
   for cask in "${casks[@]}"; do
     [[ " ${skip[*]-} " == *" $cask "* ]] || echo "cask \"$cask\""
   done
-} | brew bundle --file=- || echo "warning: some packages failed to install (see above); re-run with \`chezmoi apply\`" >&2
+} | brew bundle --verbose --file=- || echo "warning: some packages failed to install (see above); re-run with \`chezmoi apply\`" >&2
 
 exit 0
