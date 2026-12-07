@@ -11,9 +11,9 @@ The pre-2026 bash/yabai/skhd setup lives on the [`legacy`](https://github.com/kc
 - Log in as an **admin** user (Homebrew and some casks need `sudo`).
 - **s1**: sign in to the work Apple ID with iCloud Drive on, so `passwords.kdbx` can sync.
   Have the KeePassXC master password ready.
-- Have GitHub login handy (`gh auth login` runs in the browser). Bootstrap asks for it on
-  s1 to clone the private repo; otherwise the first `chezmoi apply` asks, as does any later
-  apply on a machine that isn't logged in.
+- Have GitHub login handy (`gh auth login` runs in the browser). Bootstrap logs in first
+  and offers to create an SSH key; any later `chezmoi apply` on a machine that isn't logged
+  in asks again.
 - Expect it to take a while: it installs Xcode CLT, Homebrew and every package. Stay nearby
   for password prompts (sudo for some casks, KeePassXC).
 
@@ -25,18 +25,21 @@ curl -fsSL https://raw.githubusercontent.com/kcrwfrd/dotfiles/main/bootstrap.sh 
 
 [`bootstrap.sh`](bootstrap.sh) installs the Xcode CLT, Homebrew and a few prerequisites, then:
 
-1. `chezmoi init` clones this repo to `~/dotfiles` and asks for:
+1. `gh auth login --git-protocol ssh`: say yes when it offers to generate an SSH key (or
+   upload an existing one) and add it to your GitHub account. Bootstrap then adds the key
+   to the SSH agent with its passphrase saved in Keychain.
+2. `chezmoi init` clones this repo to `~/dotfiles` over SSH (HTTPS if SSH isn't working)
+   and asks for:
    - **profile**: `s1` (System1/MapQuest work Mac) or `personal`
    - **git email** for this machine
    - (s1) the **KeePassXC database** path (defaults to `passwords.kdbx` in iCloud Drive)
-2. On `s1`: `gh auth login`, clones the private
+3. On `s1`: clones the private
    [`kcrwfrd/dotfiles-s1`](https://github.com/kcrwfrd/dotfiles-s1) to `~/dotfiles-s1`, and
    waits for the KeePassXC database to sync from iCloud.
-3. `chezmoi apply` logs in to GitHub if needed, writes the dotfiles and runs the setup
-   scripts: Homebrew packages, macOS defaults, Hyperkey, Claude Code (native installer),
-   Node LTS via fnm, asimov, duti, gh extensions/skills, and then prints a checklist of
-   the manual steps
-   (Accessibility permissions, SSH key, logins, …).
+4. `chezmoi apply` writes the dotfiles and runs the setup scripts: Homebrew packages,
+   macOS defaults, Hyperkey, Claude Code (native installer), Node LTS via fnm, asimov,
+   duti, gh extensions/skills, and then prints a checklist of the manual steps
+   (Accessibility permissions, logins, …).
 
 **If something fails** (a download stalls, a cask install fails): run `chezmoi apply` again.
 Failed steps are retried, finished ones are skipped. Re-running `bootstrap.sh` is also safe.

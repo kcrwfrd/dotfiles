@@ -12,5 +12,6 @@ if [[ ! -x /opt/homebrew/bin/gh ]]; then
   exit 0
 fi
 echo "==> Logging in to GitHub (needed for gh extensions and skills)"
-/opt/homebrew/bin/gh auth login
+# ssh protocol: gh offers to generate an SSH key (or upload an existing one) to the account
+/opt/homebrew/bin/gh auth login --git-protocol ssh
 {{ end -}}

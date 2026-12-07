@@ -44,28 +44,48 @@ main() {
   brew install chezmoi git gh jq
   brew list --cask keepassxc >/dev/null 2>&1 || brew install --cask keepassxc
 
-  # 4. chezmoi source + per-machine config (prompts for profile and git email)
+  # 4. GitHub login + SSH key. With the ssh protocol, gh offers to generate a key (or
+  #    upload an existing one) and adds it to the GitHub account.
+  if ! gh auth status >/dev/null 2>&1; then
+    say "Logging in to GitHub (say yes to generating/uploading an SSH key)"
+    gh auth login --git-protocol ssh
+  fi
+  local key="$HOME/.ssh/id_ed25519"
+  if [[ -f "$key" ]]; then
+    say "Adding SSH key to the agent (the passphrase is saved in Keychain)"
+    ssh-add --apple-use-keychain "$key" || true
+  fi
+  # Clone over SSH if it works; accept-new trusts GitHub's host key on first contact.
+  local ssh_ok="" ssh_out
+  ssh_out="$(ssh -T -o BatchMode=yes -o StrictHostKeyChecking=accept-new git@github.com 2>&1 || true)"
+  if [[ "$ssh_out" == *"successfully authenticated"* ]]; then
+    ssh_ok=1
+  else
+    echo "SSH to GitHub isn't working yet; cloning over HTTPS instead" >&2
+  fi
+
+  # 5. chezmoi source + per-machine config (prompts for profile and git email)
   say "Initializing chezmoi"
   if [[ -d "$DOTFILES/.git" ]]; then
     chezmoi init --source "$DOTFILES"
   else
-    chezmoi init --source "$DOTFILES" "$REPO"
+    chezmoi init --source "$DOTFILES" ${ssh_ok:+--ssh} "$REPO"
   fi
   git -C "$DOTFILES" config user.email "$REPO_EMAIL"
 
   local profile
   profile="$(chezmoi data --format json | jq -r '.profile')"
 
-  # 5. s1: private work repo + KeePassXC database
+  # 6. s1: private work repo + KeePassXC database
   if [[ "$profile" == "s1" ]]; then
-    if ! gh auth status >/dev/null 2>&1; then
-      say "Authenticating gh (needed to clone $REPO_S1)"
-      gh auth login
-    fi
-
     if [[ ! -d "$DOTFILES_S1/.git" ]]; then
       say "Cloning $REPO_S1"
-      gh repo clone "$REPO_S1" "$DOTFILES_S1"
+      # gh uses SSH (set at login) for a bare name, and keeps HTTPS when given an HTTPS URL
+      if [[ -n "$ssh_ok" ]]; then
+        gh repo clone "$REPO_S1" "$DOTFILES_S1"
+      else
+        gh repo clone "https://github.com/$REPO_S1" "$DOTFILES_S1"
+      fi
     fi
 
     local kdbx
@@ -77,7 +97,7 @@ main() {
     done
   fi
 
-  # 6. Apply: dotfiles, packages, macOS defaults, Claude Code, Node, …
+  # 7. Apply: dotfiles, packages, macOS defaults, Claude Code, Node, …
   say "Applying dotfiles (this installs a lot; you may be asked for your password)"
   chezmoi apply
 

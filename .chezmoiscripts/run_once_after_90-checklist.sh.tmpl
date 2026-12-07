@@ -6,7 +6,10 @@ cat <<'CHECKLIST'
   [ ] System Settings → Privacy & Security → Accessibility: enable Hammerspoon
       and Hyperkey (the pane opens now)
   [ ] Launch Hammerspoon once and enable "Launch at login"
-  [ ] SSH key: ssh-keygen -t ed25519 && gh ssh-key add ~/.ssh/id_ed25519.pub
+{{- if not (stat (joinPath .chezmoi.homeDir ".ssh/id_ed25519")) }}
+  [ ] SSH key: ssh-keygen -t ed25519 && ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+      && gh ssh-key add ~/.ssh/id_ed25519.pub
+{{- end }}
   [ ] Open Docker Desktop once to finish setup
   [ ] claude → /login
 {{- if eq .profile "s1" }}
