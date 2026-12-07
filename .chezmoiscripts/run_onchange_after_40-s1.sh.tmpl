@@ -1,0 +1,10 @@
+{{- if eq .profile "s1" -}}
+#!/bin/bash
+# s1 post-apply steps, from ~/dotfiles-s1/scripts/after-apply.sh. Re-runs when that
+# changes. Fail without gh auth so chezmoi retries instead of recording a skipped run.
+/opt/homebrew/bin/gh auth status >/dev/null 2>&1 || {
+  echo "error: gh not authenticated; run \`gh auth login\`, then \`chezmoi apply\` to retry" >&2
+  exit 1
+}
+{{ includeTemplate "s1-include" (list . "scripts/after-apply.sh") }}
+{{- end }}

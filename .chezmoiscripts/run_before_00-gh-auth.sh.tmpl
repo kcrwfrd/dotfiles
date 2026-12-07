@@ -1,0 +1,16 @@
+{{- /*
+  Log in to GitHub before anything that needs it (gh extensions/skills, s1 clones).
+  Renders to nothing once a token is stored, so chezmoi skips it entirely and it stays
+  out of `chezmoi status`. `gh auth token` only reads the stored token: no network.
+*/ -}}
+{{- $authed := output "/bin/sh" "-c" "PATH=/opt/homebrew/bin:$PATH; gh auth token >/dev/null 2>&1 && echo yes || echo no" | trim -}}
+{{- if ne $authed "yes" -}}
+#!/bin/bash
+set -euo pipefail
+if [[ ! -x /opt/homebrew/bin/gh ]]; then
+  echo "gh not installed yet; skipping GitHub login (it runs on the next \`chezmoi apply\`)"
+  exit 0
+fi
+echo "==> Logging in to GitHub (needed for gh extensions and skills)"
+/opt/homebrew/bin/gh auth login
+{{ end -}}

@@ -1,12 +1,12 @@
 #!/bin/bash
-# gh extensions + agent skills. Idempotent; runs on every apply so it catches up once
-# gh is authenticated. Keep skills current with `gh skill update`.
+# gh extensions + agent skills. Re-runs when this file changes; 00-gh-auth logs in first.
+# Keep skills current with `gh skill update`.
 set -euo pipefail
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 if ! gh auth status >/dev/null 2>&1; then
-  echo "gh not authenticated; skipping gh extensions/skills (run \`gh auth login\`, then \`chezmoi apply\`)"
-  exit 0
+  echo "error: gh not authenticated; run \`gh auth login\`, then \`chezmoi apply\` to retry" >&2
+  exit 1
 fi
 
 # gh-stack: stacked PRs (`gh stack`) and its Claude Code skill

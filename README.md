@@ -11,8 +11,9 @@ The pre-2026 bash/yabai/skhd setup lives on the [`legacy`](https://github.com/kc
 - Log in as an **admin** user (Homebrew and some casks need `sudo`).
 - **s1**: sign in to the work Apple ID with iCloud Drive on, so `passwords.kdbx` can sync.
   Have the KeePassXC master password ready.
-- Have GitHub login handy (`gh auth login` runs in the browser; s1 needs it to clone the
-  private repo).
+- Have GitHub login handy (`gh auth login` runs in the browser). Bootstrap asks for it on
+  s1 to clone the private repo; otherwise the first `chezmoi apply` asks, as does any later
+  apply on a machine that isn't logged in.
 - Expect it to take a while: it installs Xcode CLT, Homebrew and every package. Stay nearby
   for password prompts (sudo for some casks, KeePassXC).
 
@@ -31,9 +32,10 @@ curl -fsSL https://raw.githubusercontent.com/kcrwfrd/dotfiles/main/bootstrap.sh 
 2. On `s1`: `gh auth login`, clones the private
    [`kcrwfrd/dotfiles-s1`](https://github.com/kcrwfrd/dotfiles-s1) to `~/dotfiles-s1`, and
    waits for the KeePassXC database to sync from iCloud.
-3. `chezmoi apply` writes the dotfiles and runs the setup scripts: Homebrew packages,
-   macOS defaults, Hyperkey, Claude Code (native installer), Node LTS via fnm, asimov,
-   duti, gh extensions/skills, and then prints a checklist of the manual steps
+3. `chezmoi apply` logs in to GitHub if needed, writes the dotfiles and runs the setup
+   scripts: Homebrew packages, macOS defaults, Hyperkey, Claude Code (native installer),
+   Node LTS via fnm, asimov, duti, gh extensions/skills, and then prints a checklist of
+   the manual steps
    (Accessibility permissions, SSH key, logins, …).
 
 **If something fails** (a download stalls, a cask install fails): run `chezmoi apply` again.
