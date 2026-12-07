@@ -6,6 +6,16 @@ setup avoids clobbering local changes (see [File ownership](#file-ownership)).
 
 The pre-2026 bash/yabai/skhd setup lives on the [`legacy`](https://github.com/kcrwfrd/dotfiles/tree/legacy) branch.
 
+## Before you start
+
+- Log in as an **admin** user (Homebrew and some casks need `sudo`).
+- **s1**: sign in to the work Apple ID with iCloud Drive on, so `passwords.kdbx` can sync.
+  Have the KeePassXC master password ready.
+- Have GitHub login handy (`gh auth login` runs in the browser; s1 needs it to clone the
+  private repo).
+- Expect it to take a while: it installs Xcode CLT, Homebrew and every package. Stay nearby
+  for password prompts (sudo for some casks, KeePassXC).
+
 ## Quick start
 
 ```sh
@@ -25,6 +35,10 @@ curl -fsSL https://raw.githubusercontent.com/kcrwfrd/dotfiles/main/bootstrap.sh 
    macOS defaults, Hyperkey, Claude Code (native installer), Node LTS via fnm, asimov,
    duti, gh extensions/skills, and then prints a checklist of the manual steps
    (Accessibility permissions, SSH key, logins, …).
+
+**If something fails** (a download stalls, a cask install fails): run `chezmoi apply` again.
+Failed steps are retried, finished ones are skipped. Re-running `bootstrap.sh` is also safe.
+On a later quiet run, no output means everything is already in sync.
 
 ## What's managed
 

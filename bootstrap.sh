@@ -33,7 +33,10 @@ main() {
 
   # 2. Homebrew
   if [[ ! -x /opt/homebrew/bin/brew ]]; then
-    say "Installing Homebrew"
+    say "Installing Homebrew (enter your macOS password)"
+    # NONINTERACTIVE makes the installer use `sudo -n`, which fails unless sudo is
+    # already authenticated, so authenticate first.
+    sudo -v
     NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
   eval "$(/opt/homebrew/bin/brew shellenv)"
