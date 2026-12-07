@@ -52,7 +52,7 @@ local pendingMove = nil
 for i = 0, 9 do
   local target = i == 0 and 10 or i
   -- nil pressedfn; releasedfn fires once the hotkey combo is broken
-  hs.hotkey.bind({"cmd", "alt", "ctrl", "shift"}, tostring(i), nil, function()
+  hs.hotkey.bind({"cmd", "alt", "ctrl"}, tostring(i), nil, function()
     -- If you re-trigger with a different number, only the last one wins
     if pendingMove then
       pendingMove:stop()
