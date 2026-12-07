@@ -62,7 +62,8 @@ On a later quiet run, no output means everything is already in sync.
 | s1: `~/.npmrc`, `~/.aws/config`, bedrock toggle | stubs that include from `~/dotfiles-s1` | see below |
 
 Packages: [`.chezmoidata/packages.yaml`](.chezmoidata/packages.yaml) (`common` + per-profile).
-macOS defaults: [`.chezmoiscripts/run_onchange_after_20-macos-defaults.sh`](.chezmoiscripts/run_onchange_after_20-macos-defaults.sh).
+macOS defaults (incl. Hyper+F / Hyper+←→ window tiling): [`.chezmoiscripts/run_onchange_after_20-macos-defaults.sh`](.chezmoiscripts/run_onchange_after_20-macos-defaults.sh).
+Hyper is Caps Lock → ⌃⌥⌘ (no Shift) via Hyperkey: [`.chezmoiscripts/run_onchange_after_21-hyperkey.sh`](.chezmoiscripts/run_onchange_after_21-hyperkey.sh).
 
 Machine-local escape hatches (never managed): `~/.zshrc.local`, `~/.gitconfig.local`.
 

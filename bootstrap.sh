@@ -81,7 +81,7 @@ main() {
   say "Applying dotfiles (this installs a lot; you may be asked for your password)"
   chezmoi apply
 
-  say "Done. Open a new terminal. Re-run \`chezmoi apply\` after finishing the checklist above."
+  say "Done. Open a new terminal and work through the checklist above."
 }
 
 main "$@"
