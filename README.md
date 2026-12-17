@@ -59,6 +59,7 @@ On a later quiet run, no output means everything is already in sync.
 | `~/.config/zed/settings.json`, `keymap.json` | `dot_config/zed/` | synced |
 | `~/.config/gh/config.yml` | `dot_config/gh/create_private_config.yml` | seed-once |
 | `~/.config/worktrunk/config.toml` | `dot_config/worktrunk/create_config.toml.tmpl` | seed-once |
+| `~/.local/bin/wt-clone` (`wt clone owner/repo`: clone into worktrunk's [bare layout](https://worktrunk.dev/tips-patterns/#bare-repository-layout)) | `dot_local/bin/executable_wt-clone` | synced |
 | `~/.claude/settings.json` | `dot_claude/modify_settings.json.tmpl` | merge (on-disk wins) |
 | `~/iCloud` → iCloud Drive (`~/Library/Mobile Documents/com~apple~CloudDocs`) | `symlink_iCloud.tmpl` | synced |
 | `~/.oh-my-zsh` | `.chezmoiexternal.toml` (git clone, pulled weekly) | external |

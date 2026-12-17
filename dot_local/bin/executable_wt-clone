@@ -1,0 +1,72 @@
+#!/bin/bash
+# wt clone: clone a repo into worktrunk's bare-repository layout
+# (https://worktrunk.dev/tips-patterns/#bare-repository-layout). worktrunk runs any
+# `wt-<name>` on PATH as `wt <name>`.
+#
+#   <dir>/
+#   ├── .git/    bare repository
+#   └── main/    default-branch worktree; `wt switch --create x` adds <dir>/x/
+#
+# Also adds the per-project worktree-path entry to the worktrunk user config if missing.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage: wt clone <repo> [<dir>]
+
+  <repo>  owner/repo (GitHub, over SSH) or any git URL
+  <dir>   where to clone; defaults to the repo name, like `git clone`
+EOF
+}
+
+case "${1:-}" in
+  -h | --help) usage; exit 0 ;;
+  "") usage >&2; exit 2 ;;
+esac
+(( $# <= 2 )) || { usage >&2; exit 2; }
+
+repo="$1"
+if [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+  url="git@github.com:$repo.git"
+elif [[ "$repo" == *://* || "$repo" == *@*:* ]]; then
+  url="$repo"
+else
+  echo "error: '$repo' is neither owner/repo nor a git URL" >&2
+  exit 2
+fi
+
+name="${url%/}"; name="${name##*/}"; name="${name##*:}"; name="${name%.git}"
+dir="${2:-$name}"
+[[ ! -e "$dir" ]] || { echo "error: '$dir' already exists" >&2; exit 1; }
+gitdir="$dir/.git"
+
+git clone --bare "$url" "$gitdir"
+# A bare clone has no remote-tracking branches; add them and record the default branch
+git -C "$gitdir" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+git -C "$gitdir" fetch origin
+git -C "$gitdir" remote set-head origin --auto
+default="$(git -C "$gitdir" symbolic-ref --short refs/remotes/origin/HEAD)"
+default="${default#origin/}"
+
+# The bare clone also copied every remote branch as a local one. Fetches only update
+# origin/* now, so those copies would go stale; keep just the default branch, tracking origin.
+git -C "$gitdir" for-each-ref --format='delete %(refname)' refs/heads/ |
+  { grep -vxF "delete refs/heads/$default" || true; } | git -C "$gitdir" update-ref --stdin
+git -C "$gitdir" branch --quiet --set-upstream-to="origin/$default" "$default"
+
+# Place worktrees beside .git (<dir>/<branch>) rather than worktrunk's default (<dir>/.git.<branch>).
+# This is the same per-project entry worktrunk's own "Configure worktree-path?" prompt writes;
+# an existing entry for the project is left alone.
+info="$(cd "$dir" && wt config show --format json)"
+id="$(jq -r '.project.identifier' <<<"$info")"
+cfg="$(jq -r '.user.path' <<<"$info")"
+if ! grep -qsF "[projects.\"$id\"]" "$cfg"; then
+  mkdir -p "$(dirname "$cfg")"
+  printf '\n[projects."%s"]\nworktree-path = "{{ repo_path }}/../{{ branch | sanitize }}"\n' "$id" >>"$cfg"
+  echo "Added [projects.\"$id\"] worktree-path to $cfg"
+fi
+
+(cd "$dir" && wt switch "$default" --no-cd)
+
+echo
+echo "Cloned into $dir: cd $dir/$default"
